@@ -1,0 +1,15 @@
+{
+  "name": "verano-agents",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Verano Capital agent system: Mentor (Slack DM), meeting reminders, morning brief, Verano OS portal watchdog.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node --check lib/*.js api/slack/*.js api/cron/*.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.9.11",
+    "pg": "^8.23.1"
+  }
+}

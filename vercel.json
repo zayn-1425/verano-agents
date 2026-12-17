@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "api/slack/events.js": { "maxDuration": 60 },
+    "api/cron/*.js": { "maxDuration": 60 }
+  },
+  "crons": [
+    { "path": "/api/cron/brief", "schedule": "15 13 * * 1-5" },
+    { "path": "/api/cron/reminder-morning", "schedule": "35 13 * * 1-5" },
+    { "path": "/api/cron/reminder-training", "schedule": "50 17 * * 1-5" },
+    { "path": "/api/cron/verano-os", "schedule": "0 14,18,21 * * 1-5" },
+    { "path": "/api/cron/evening-check", "schedule": "0 23 * * 1-5" }
+  ]
+}
