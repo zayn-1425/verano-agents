@@ -22,6 +22,6 @@ create index if not exists agent_runs_started_idx on agent_runs (started_at);
 create role verano_agents login password 'REPLACE_WITH_LONG_RANDOM_PASSWORD';
 grant usage on schema public to verano_agents;
 grant select on files, clients, users, partners, file_documents, file_checklist,
-                file_notes, file_stage_history, lenders to verano_agents;
+                file_notes, file_stage_history, lenders, document_insights, offers to verano_agents;
 -- The only table the agents can write to:
 grant select, insert on agent_runs to verano_agents;
