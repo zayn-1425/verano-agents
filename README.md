@@ -10,6 +10,7 @@ Phase 1 of the Verano agent system (see the "Mentor agent system: prompts and bu
 | 1 PM training reminder | `api/cron/reminder-training.js` | 12:50 PM ET weekdays | None |
 | Verano OS (portal watchdog) | `api/cron/verano-os.js` | 9 AM, 1 PM, 4 PM ET weekdays | None |
 | Evening check | `api/cron/evening-check.js` | 6 PM ET weekdays | None |
+| Voice notes to Mentor | `lib/voice.js` | Zayn sends a Slack audio clip in the DM | Whisper, about $0.006 a minute |
 | Underwriter | `api/cron/underwriter.js` (+ Mentor "UW the Smith file") | Hourly :20, 9 AM-6 PM ET weekdays, up to 5 files a run | Grok, main model, per file |
 
 ## Underwriter (Phase 2)
@@ -38,7 +39,7 @@ Verano OS sends Kiana the working capital files (MCA, WBL, line of credit, term,
 
 1. **Database.** In Supabase (production), run `sql/setup.sql`. Put a long random password in it first and store that password in 1Password. Build the read-only connection string (pooler, port 6543) for the `verano_agents` user.
 2. **Slack app.** At api.slack.com/apps, create "Mentor" in the Verano workspace.
-   - Bot token scopes: `chat:write`, `im:history`, `im:read`, `im:write`.
+   - Bot token scopes: `chat:write`, `im:history`, `im:read`, `im:write`, `files:read` (voice notes).
    - Event Subscriptions: on. Request URL: `https://<verano-agents domain>/api/slack/events`. Subscribe to the bot event `message.im`.
    - App Home: turn on the Messages tab.
    - Install to the workspace, then add the bot to #all-verano-capital.

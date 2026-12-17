@@ -5,6 +5,7 @@ import { MENTOR } from "../../lib/prompts.js";
 import { findFiles, fileDetail, openFileIssues, pipelineSnapshot } from "../../lib/deals.js";
 import { logRun } from "../../lib/runs.js";
 import { underwrite, formatUw, submitViaPortal } from "../../lib/underwrite.js";
+import { isAudio, transcribeSlackFile } from "../../lib/voice.js";
 import { json } from "../../lib/http.js";
 
 /**
@@ -59,6 +60,22 @@ async function answer(event) {
   }
 }
 
+/** Voice note: transcribe with Whisper, show Zayn what it heard, then answer it. */
+async function answerVoice(event, file) {
+  const startedAt = new Date();
+  try {
+    const text = await transcribeSlackFile(file);
+    await logRun({ agent: "voice", startedAt, notes: `${Math.round((file.duration_ms || 0) / 1000)}s clip` });
+    if (!text.trim()) return post(event.channel, "Couldn't hear anything in that one. Try again?");
+    await post(event.channel, `_Heard:_ "${text.trim()}"`);
+    await answer({ ...event, text });
+  } catch (e) {
+    console.error("[voice]", e);
+    await post(event.channel, `Couldn't transcribe that voice note: ${e.message}`);
+    await logRun({ agent: "voice", startedAt, result: "failed", notes: e.message });
+  }
+}
+
 export async function POST(request) {
   const raw = await request.text();
   if (!verifySlack(request.headers, raw)) return json({ error: "bad signature" }, 401);
@@ -70,7 +87,11 @@ export async function POST(request) {
   const ev = body.event || {};
   const isDm = ev.type === "message" && ev.channel_type === "im";
   const fromZayn = ev.user && ev.user === process.env.ZAYN_SLACK_USER_ID;
-  if (isDm && fromZayn && !ev.bot_id && !ev.subtype) waitUntil(answer(ev));
+  if (isDm && fromZayn && !ev.bot_id) {
+    const voice = ev.subtype === "file_share" ? (ev.files || []).find(isAudio) : null;
+    if (voice) waitUntil(answerVoice(ev, voice));
+    else if (!ev.subtype) waitUntil(answer(ev));
+  }
 
   return json({ ok: true });
 }
